@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>清新天气与日历提醒</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="title">
+          <h1>清新天气与日历提醒</h1>
+          <p>当前定位 + 全球查询 · 轻量提醒</p>
+        </div>
+        <div class="search">
+          <div class="search-input">
+            <input id="city-input" type="text" placeholder="搜索城市，例如：Tokyo / 上海" />
+            <div id="search-results" class="search-results hidden"></div>
+          </div>
+          <button id="search-btn" class="primary">查询</button>
+          <button id="locate-btn" class="ghost">定位</button>
+        </div>
+      </header>
+
+      <div id="status-message" class="status"></div>
+      <div class="layout-controls">
+        <button id="layout-toggle" class="ghost">解锁布局</button>
+        <button id="layout-reset" class="ghost">重置布局</button>
+        <span id="layout-info" class="label">X:0 Y:0 W:0 H:0</span>
+        <span class="label">拖拽/缩放卡片</span>
+      </div>
+
+      <main class="cards">
+        <section class="card weather" data-card="weather">
+          <div class="card-header">
+            <h2>天气</h2>
+            <span id="location-label" class="label">定位中...</span>
+          </div>
+          <div class="current">
+            <div class="temp">
+              <span id="current-icon" class="icon">--</span>
+              <span id="current-temp">--</span>
+              <span class="unit">°C</span>
+            </div>
+            <div class="desc">
+              <div id="current-desc" class="desc-text">--</div>
+              <div class="meta">
+                <span>湿度 <b id="current-humidity">--</b>%</span>
+                <span>风速 <b id="current-wind">--</b> km/h</span>
+              </div>
+            </div>
+          </div>
+          <div class="forecast" id="forecast"></div>
+        </section>
+
+        <section class="card cities" data-card="cities">
+          <div class="card-header">
+            <h2>常用城市</h2>
+            <span class="label">搜索结果可添加</span>
+          </div>
+          <div id="cities-list" class="cities-list"></div>
+        </section>
+
+        <section class="card calendar" data-card="calendar">
+          <div class="card-header">
+            <h2>日历提醒</h2>
+          </div>
+          <div class="month-nav">
+            <button id="prev-month" class="ghost">‹</button>
+            <div id="month-label" class="label"></div>
+            <button id="next-month" class="ghost">›</button>
+          </div>
+          <div class="calendar-grid">
+            <div class="weekdays">
+              <span>一</span>
+              <span>二</span>
+              <span>三</span>
+              <span>四</span>
+              <span>五</span>
+              <span>六</span>
+              <span>日</span>
+            </div>
+            <div id="calendar-days" class="days"></div>
+          </div>
+          <div class="reminder-panel">
+            <div class="panel-header">
+              <h3 id="selected-date-label"></h3>
+              <button id="add-reminder-btn" class="primary">添加提醒</button>
+            </div>
+            <ul id="reminder-list" class="reminder-list"></ul>
+          </div>
+        </section>
+
+        <section class="card clock" data-card="clock">
+          <div class="card-header">
+            <h2>时钟</h2>
+            <span id="clock-date" class="label"></span>
+          </div>
+          <div class="clock-display">
+            <div id="clock-analog" class="analog">
+              <div id="clock-dial" class="dial">
+                <div id="hand-hour" class="hand hour"></div>
+                <div id="hand-minute" class="hand minute"></div>
+                <div id="hand-second" class="hand second"></div>
+                <div class="center-dot"></div>
+              </div>
+            </div>
+            <div id="clock-digital" class="digital">
+              <div id="digital-time" class="digital-time">--:--:--</div>
+              <div id="digital-date" class="digital-date">--</div>
+              <div class="zodiac-block">
+                <div class="zodiac-header">
+                  <span class="zodiac-title">今日星座运势</span>
+                  <select id="zodiac-select"></select>
+                </div>
+                <div id="zodiac-text" class="zodiac-text">--</div>
+                <div id="zodiac-meta" class="zodiac-meta"></div>
+              </div>
+            </div>
+          </div>
+          <button id="toggle-clock" class="ghost clock-toggle">数字样式</button>
+        </section>
+
+        <section class="card stocks" data-card="stocks">
+          <div class="card-header">
+            <h2>中国股市走势</h2>
+            <div class="stock-header-meta">
+              <span id="stock-status" class="label">--</span>
+              <span id="stock-updated" class="label">--</span>
+            </div>
+          </div>
+          <div class="stock-grid" id="stock-grid">
+            <div class="stock-item" data-code="s_sh000001">
+              <div class="stock-name">上证指数</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="1.000001"></canvas>
+            </div>
+            <div class="stock-item" data-code="s_sz399001">
+              <div class="stock-name">深证成指</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="0.399001"></canvas>
+            </div>
+            <div class="stock-item" data-code="s_sz399006">
+              <div class="stock-name">创业板指</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="0.399006"></canvas>
+            </div>
+            <div class="stock-item" data-code="sh601818">
+              <div class="stock-name">光大银行</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="1.601818"></canvas>
+            </div>
+            <div class="stock-item" data-code="sz002108">
+              <div class="stock-name">沧州明珠</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="0.002108"></canvas>
+            </div>
+            <div class="stock-item" data-code="sz002212">
+              <div class="stock-name">天融信</div>
+              <div class="stock-value">--</div>
+              <div class="stock-change">
+                <span class="stock-delta">--</span>
+                <span class="stock-pct">--</span>
+              </div>
+              <div class="stock-strip">今日涨跌 --</div>
+              <canvas class="sparkline" data-secid="0.002212"></canvas>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="reminder-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>添加提醒</h3>
+        <div class="field">
+          <label for="reminder-time">时间</label>
+          <input id="reminder-time" type="time" />
+        </div>
+        <div class="field">
+          <label for="reminder-text">内容</label>
+          <input id="reminder-text" type="text" maxlength="50" placeholder="例如：14:00 和客户会议" />
+        </div>
+        <div class="modal-actions">
+          <button id="save-reminder" class="primary">保存</button>
+          <button id="cancel-reminder" class="ghost">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
